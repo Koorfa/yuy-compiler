@@ -15,11 +15,22 @@ import ast.types.Type;
 import java.util.Objects;
 import semantic.Symbol;
 
+/**
+ * Generates global fields, class initialization, and routine methods in Jasmin.
+ */
 public final class DeclarationGenerator {
     private final CodegenContext context;
     private final CodeGenPrepPass prep;
     private final String ownerClass;
 
+    /**
+     * Creates a declaration generator for the given program class.
+     *
+     * @param context the shared code generation context
+     * @param prep the preparation pass containing declaration symbols
+     * @param ownerClass the internal name of the generated program class
+     * @throws CodeGenException if the class name is invalid
+     */
     public DeclarationGenerator(CodegenContext context,
             CodeGenPrepPass prep,
             String ownerClass) {
@@ -35,6 +46,11 @@ public final class DeclarationGenerator {
         this.ownerClass = ownerClass;
     }
 
+    /**
+     * Emits static fields and binds global symbols to their JVM field locations.
+     *
+     * @param program the program containing global declarations
+     */
     public void generateGlobalFields(Program program) {
         Objects.requireNonNull(program, "program");
 
@@ -61,6 +77,12 @@ public final class DeclarationGenerator {
         }
     }
 
+    /**
+     * Emits the class initializer when global initialization is needed.
+     *
+     * @param program the program containing global declarations
+     * @param expressions the generator used to emit initializer expressions
+     */
     public void generateGlobalInitializer(
             Program program,
             ExpressionGenerator expressions) {
@@ -122,6 +144,11 @@ public final class DeclarationGenerator {
         writer.endMethod(stack.getMaxDepth(), 0);
     }
 
+    /**
+     * Emits a runtime allocation call and casts the result to the aggregate type.
+     *
+     * @param type the array or record type to allocate
+     */
     private void generateArrayOrRecord(Type type) {
         String spec = ArrayRecordSupport.spec(type, context.getTypeMapper(), context.getSymbolTable());
         String descriptor = context.getTypeMapper().getJasminType(type);
@@ -136,6 +163,12 @@ public final class DeclarationGenerator {
         context.getWriter().emit("checkcast " + cast);
     }
 
+    /**
+     * Generates methods for routine declarations that have a body.
+     *
+     * @param program the program containing routine declarations
+     * @param statements the generator used to emit routine bodies
+     */
     public void generateRoutines(
             Program program,
             StatementGenerator statements) {
@@ -151,6 +184,12 @@ public final class DeclarationGenerator {
         }
     }
 
+    /**
+     * Emits a routine method, registers its parameters, and writes the computed JVM limits.
+     *
+     * @param routine the routine to generate
+     * @param statements the generator used to emit the routine body
+     */
     private void generateRoutine(
             RoutineDeclaration routine,
             StatementGenerator statements) {
@@ -204,6 +243,12 @@ public final class DeclarationGenerator {
         }
     }
 
+    /**
+     * Checks conservatively whether a body contains a statement that guarantees a return.
+     *
+     * @param body the body to check
+     * @return whether the body guarantees a return
+     */
     private boolean allPathsReturn(Body body) {
         if (body == null) {
             return false;
@@ -218,6 +263,12 @@ public final class DeclarationGenerator {
         return false;
     }
 
+    /**
+     * Checks whether a return statement or both branches of a conditional guarantee a return.
+     *
+     * @param node the AST node to check
+     * @return whether the node guarantees a return
+     */
     private boolean statementReturnsOnAllPaths(ASTNode node) {
         if (node instanceof ReturnStatement) {
             return true;

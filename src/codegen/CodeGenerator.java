@@ -6,9 +6,20 @@ import java.util.Map;
 import java.util.Objects;
 import semantic.SymbolTable;
 
+/**
+ * Coordinates Jasmin code generation for a semantically analyzed Yuy program.
+ */
 public final class CodeGenerator {
+    /** The default name of the generated program class. */
     public static final String OUTPUT_CLASS = "YuyProgram";
 
+    /**
+     * Prepares symbols and generates the program class and record classes.
+     *
+     * @param program the semantically analyzed program
+     * @param symbols the symbol table from semantic analysis
+     * @return a mapping from Jasmin filenames to their generated source code
+     */
     public Map<String, String> generate(Program program, SymbolTable symbols) {
         Objects.requireNonNull(program, "program");
         Objects.requireNonNull(symbols, "symbols");
