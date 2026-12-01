@@ -1,6 +1,9 @@
 package semantic;
 
-
+/**
+ * Describes an implicit or explicit conversion that may be required between
+ * two compatible types.
+ */
 public enum Conversion {
     NONE,           // Типы совпадают, преобразование не требуется
     INT_TO_REAL,    // integer -> real
