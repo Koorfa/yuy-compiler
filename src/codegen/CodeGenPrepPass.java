@@ -36,10 +36,21 @@ public final class CodeGenPrepPass {
     private final Map<ForLoop, Symbol> loopSymbols =
             new IdentityHashMap<>();
 
+    /**
+     * Creates a preparation pass using the semantic symbol table.
+     *
+     * @param symbolTable the symbol table from semantic analysis
+     */
     public CodeGenPrepPass(SymbolTable symbolTable) {
         this.symbolTable = Objects.requireNonNull(symbolTable, "symbolTable");
     }
 
+    /**
+     * Indexes symbols for declarations, parameters, and loop variables before code generation.
+     *
+     * @param program the semantically analyzed program
+     * @throws CodeGenException if required symbols or types are missing or inconsistent
+     */
     public void prepare(Program program) {
         Objects.requireNonNull(program, "program");
 
@@ -81,14 +92,35 @@ public final class CodeGenPrepPass {
         }
     }
 
+    /**
+     * Gets the prepared symbol for a variable declaration.
+     *
+     * @param declaration the variable declaration
+     * @return the associated symbol
+     * @throws CodeGenException if the symbol has not been prepared
+     */
     public Symbol symbolFor(VariableDeclaration declaration) {
         return required(declaration);
     }
 
+    /**
+     * Gets the prepared symbol for a parameter declaration.
+     *
+     * @param declaration the parameter declaration
+     * @return the associated symbol
+     * @throws CodeGenException if the symbol has not been prepared
+     */
     public Symbol symbolFor(ParameterDeclaration declaration) {
         return required(declaration);
     }
 
+    /**
+     * Gets the prepared symbol for a for-loop.
+     *
+     * @param loop the for-loop
+     * @return the associated symbol
+     * @throws CodeGenException if the symbol has not been prepared
+     */
     public Symbol symbolFor(ForLoop loop) {
         Symbol result = loopSymbols.get(loop);
 
@@ -113,6 +145,13 @@ public final class CodeGenPrepPass {
         return result;
     }
 
+    /**
+     * Associates a declaration with its original semantic symbol.
+     *
+     * @param declaration the declaration to index
+     * @param symbol the corresponding semantic symbol
+     * @throws CodeGenException if the symbol is inconsistent with the declaration
+     */
     private void associate(Declaration declaration, Symbol symbol) {
         if (symbol.getCategory() != SymbolCategory.VARIABLE
                 || symbol.getDeclaration() != declaration) {
@@ -130,6 +169,12 @@ public final class CodeGenPrepPass {
         }
     }
 
+    /**
+     * Recovers the symbol of an identifier, including implicitly declared loop variables.
+     *
+     * @param id the identifier containing a semantic symbol
+     * @param activeLoops the enclosing for-loops, innermost first
+     */
     private void registerReference(Identifier id, Deque<ForLoop> activeLoops) {
         Symbol symbol = id.resolvedSymbol;
 
@@ -161,6 +206,12 @@ public final class CodeGenPrepPass {
         }
     }
 
+    /**
+     * Recursively scans statements and declarations for semantic symbol references.
+     *
+     * @param body the body to scan
+     * @param activeLoops the enclosing for-loops
+     */
     private void scanBody(Body body, Deque<ForLoop> activeLoops) {
         if (body == null) {
             return;
@@ -210,6 +261,12 @@ public final class CodeGenPrepPass {
         }
     }
 
+    /**
+     * Recursively scans an expression for semantic symbol references.
+     *
+     * @param expression the expression to scan
+     * @param activeLoops the enclosing for-loops
+     */
     private void scanExpression(Expression expression,
                                 Deque<ForLoop> activeLoops) {
         if (expression == null) {
@@ -252,6 +309,13 @@ public final class CodeGenPrepPass {
         );
     }
 
+    /**
+     * Fills in a missing variable symbol type from its declaration or initializer annotation.
+     *
+     * @param variable the variable declaration
+     * @param symbol the symbol to update
+     * @throws CodeGenException if the type is unknown
+     */
     private void ensureType(VariableDeclaration variable, Symbol symbol) {
         if (symbol.getType() != null) {
             return;
@@ -272,6 +336,11 @@ public final class CodeGenPrepPass {
         symbol.setType(inferred);
     }
 
+    /**
+     * Indexes local declarations and loop variables, including those that are never referenced.
+     *
+     * @param body the body to index
+     */
     private void indexBody(Body body) {
         if (body == null) {
             return;

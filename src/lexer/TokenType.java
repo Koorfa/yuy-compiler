@@ -1,5 +1,8 @@
 package lexer;
 
+/**
+ * Lists the token categories recognized by the Yuy lexer and parser.
+ */
 public enum TokenType {
 
     // Identifiers and literals
