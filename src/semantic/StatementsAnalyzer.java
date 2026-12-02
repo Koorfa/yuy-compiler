@@ -13,6 +13,7 @@ public class StatementsAnalyzer {
     private final ExpressionAnalyzer expressionAnalyzer;
     private int loopDepth = 0;
     private int currentScopeLevel = 0;
+    private Type currentReturnType;
 
     public StatementsAnalyzer(SymbolTable symbolTable) {
         this.symbolTable = symbolTable;
@@ -39,6 +40,8 @@ public class StatementsAnalyzer {
     }
 
     public void checkRoutine(RoutineDeclaration routine) {
+        Type previousReturnType = currentReturnType;
+        currentReturnType = routine.returnType;
         symbolTable.enterScope();
         currentScopeLevel += 1;
 
@@ -47,7 +50,6 @@ public class StatementsAnalyzer {
             symbolTable.add(paraSymbol);
         }
 
-        boolean hasReturn = false;
         Type returnType = routine.returnType;
 
         if (routine.body != null) {
@@ -69,7 +71,6 @@ public class StatementsAnalyzer {
                     }
                 } else if (node instanceof Statement stmt) {
                     if (stmt instanceof ReturnStatement retStmt) {
-                        hasReturn = true;
                         checkReturnStatement(retStmt, returnType);
                     } else {
                         checkStatement(stmt);
@@ -78,16 +79,42 @@ public class StatementsAnalyzer {
             }
         }
 
-        if (returnType != null && !hasReturn) {
-            throw new SemanticException("Function '" + routine.name + "' must return a value");
-        }
-
-        if (returnType == null && hasReturn) {
-            throw new SemanticException("Routine '" + routine.name + "' cannot return a value");
+        if (returnType != null && !bodyAlwaysReturns(routine.body)) {
+            throw new SemanticException(
+                    "Function '" + routine.name + "' must return a value on all paths");
         }
 
         currentScopeLevel -= 1;
         symbolTable.exitScope();
+        currentReturnType = previousReturnType;
+    }
+
+    private boolean bodyAlwaysReturns(Body body) {
+        if (body == null) {
+            return false;
+        }
+
+        for (ASTNode node : body.nodes) {
+            if (nodeAlwaysReturns(node)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean nodeAlwaysReturns(ASTNode node) {
+        if (node instanceof ReturnStatement) {
+            return true;
+        }
+
+        if (node instanceof IfStatement conditional) {
+            return conditional.elseBody != null
+                    && bodyAlwaysReturns(conditional.thenBody)
+                    && bodyAlwaysReturns(conditional.elseBody);
+        }
+
+        return false;
     }
 
     private void checkReturnStatement(ReturnStatement stmt, Type expecredReturnType) {
@@ -108,6 +135,7 @@ public class StatementsAnalyzer {
             case PrintStatement printStmt -> checkPrint(printStmt);
             case BreakStatement breakStmt -> checkBreak(breakStmt);
             case ContinueStatement continueStmt -> checkContinue(continueStmt);
+            case ReturnStatement returnStmt -> checkReturnStatement(returnStmt, currentReturnType);
             case RoutineCallStatement callStmt -> checkRoutineCallStatement(callStmt);
             default -> throw new SemanticException("Unknown statement type: " + stmt.getClass().getSimpleName());
         }

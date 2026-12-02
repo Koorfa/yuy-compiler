@@ -1,0 +1,12 @@
+routine fib(n: integer): integer is
+    if n < 2 then
+        => n
+    end
+    var result : integer
+    result := fib(n - 1) + fib(n - 2)
+    => result
+end
+
+routine main() is
+    print fib(10)
+end
