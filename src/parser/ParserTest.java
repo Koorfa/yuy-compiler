@@ -6,8 +6,16 @@ import ast.expressions.IntegerLiteral;
 import java.util.List;
 import lexer.*;
 
+/**
+ * Provides a standalone demonstration of parser lookahead and expression AST printing.
+ */
 public class ParserTest {
 
+    /**
+     * Prints lookahead tokens and a manually constructed expression tree.
+     *
+     * @param args unused command-line arguments
+     */
     public static void main(String[] args) {
         String source = "var x : integer is 5";
 

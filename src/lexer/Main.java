@@ -6,7 +6,15 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
+/**
+ * Provides a standalone command-line driver for testing the lexer.
+ */
 public class Main {
+    /**
+     * Reads a source file and prints its tokens.
+     *
+     * @param args command-line arguments containing the source file path
+     */
     public static void main(String[] args) {
         try {
             Path path = Paths.get(args[0]);
@@ -20,6 +28,11 @@ public class Main {
         }
     }
 
+    /**
+     * Tokenizes the supplied source and prints tokens or a lexer error.
+     *
+     * @param source the source text to tokenize
+     */
     private static void runTest(String source) {
         try {
             Lexer lexer = new Lexer(source);

@@ -22,8 +22,16 @@ import ast.declarations.Declaration;
 import ast.declarations.VariableDeclaration;
 import ast.declarations.RoutineDeclaration;
 
+/**
+ * Simplifies supported constant unary and binary expressions in the AST.
+ */
 public class ConstantExpressionOptimizer {
 
+    /**
+     * Optimizes global initializers and routine bodies in place.
+     *
+     * @param program the program to optimize
+     */
     public void optimize(Program program) {
         for (Declaration declaration : program.declarations) {
 
@@ -40,6 +48,11 @@ public class ConstantExpressionOptimizer {
         }
     }
 
+    /**
+     * Optimizes local initializers and supported statements in a body.
+     *
+     * @param body the body to optimize, or {@code null} when absent
+     */
     public void optimizeBody(Body body) {
         if (body == null || body.nodes == null) return;
 
@@ -53,6 +66,11 @@ public class ConstantExpressionOptimizer {
         }
     }
 
+    /**
+     * Simplifies supported statement expressions and recursively visits nested bodies.
+     *
+     * @param stmt the statement to optimize
+     */
     private void optimizeStatement(Statement stmt) {
         switch (stmt) {
             case Assignment assign -> assign.value = optimizeExpression(assign.value);
@@ -86,6 +104,12 @@ public class ConstantExpressionOptimizer {
         }
     }
 
+    /**
+     * Recursively folds supported literal operations, leaving unsupported operations unevaluated.
+     *
+     * @param expression the expression to simplify
+     * @return the simplified expression
+     */
     public Expression optimizeExpression(Expression expression) {
 
         if (expression instanceof UnaryExpression unary) {

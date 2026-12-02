@@ -9,12 +9,39 @@ import java.util.HashSet;
 import java.util.Set;
 import lexer.TokenType;
 
+/**
+ * Checks semantic type compatibility and determines the conversion needed
+ * between types.
+ */
 public class TypeConformance {
 
+    /** Prevents construction of this utility class. */
+    private TypeConformance() {
+    }
+
+    /**
+     * Checks whether a source type conforms to a target type.
+     *
+     * @param targetType the required target type
+     * @param sourceType the actual source type
+     * @return the conversion required to use the source type as the target type
+     * @throws SemanticException if either type is null or the types are incompatible
+     */
     public static Conversion checkConformance(Type targetType, Type sourceType) {
         return checkConformance(targetType, sourceType, null);
     }
 
+    /**
+     * Checks whether a source type conforms to a target type, resolving type
+     * aliases through the supplied symbol table.
+     *
+     * @param targetType the required target type
+     * @param sourceType the actual source type
+     * @param symbolTable the symbol table used to resolve type aliases
+     * @return the conversion required to use the source type as the target type
+     * @throws SemanticException if a type is invalid or unresolved, or the types
+     *                          are incompatible
+     */
     public static Conversion checkConformance(
             Type targetType,
             Type sourceType,
@@ -74,6 +101,18 @@ public class TypeConformance {
     }
 
 
+    /**
+     * Checks conformance for an expression and records the required conversion
+     * on that expression.
+     *
+     * @param expression the expression whose conversion should be annotated
+     * @param targetType the required target type
+     * @param sourceType the expression's actual type
+     * @param symbolTable the symbol table used to resolve type aliases
+     * @return the conversion required for the expression
+     * @throws SemanticException if the expression is null or the conversion is
+     *                          incompatible or invalid
+     */
     public static Conversion checkExpressionConformance(
             Expression expression,
             Type targetType,
@@ -122,6 +161,15 @@ public class TypeConformance {
         return null;
     }
 
+    /**
+     * Resolves a type and all of its aliases using a symbol table.
+     *
+     * @param type the type to resolve
+     * @param symbolTable the symbol table containing type declarations
+     * @return the fully resolved type
+     * @throws SemanticException if the type or symbol table is null, the type is
+     *                          unknown, or aliases contain a cycle
+     */
     public static Type resolveType(Type type, SymbolTable symbolTable) {
         if (type == null) {
             throw new SemanticException("Cannot resolve a null type");
@@ -188,6 +236,12 @@ public class TypeConformance {
         };
     }
 
+    /**
+     * Checks whether a type can be used as a boolean.
+     *
+     * @param type the type to check
+     * @return {@code true} if the type is boolean or integer
+     */
     public static boolean conformsToBoolean(Type type) {
         if (type instanceof PrimitiveType primitiveType) {
             String name = primitiveType.typeName.toLowerCase();
@@ -196,10 +250,24 @@ public class TypeConformance {
         return false;
     }
 
+    /**
+     * Checks whether a type can be used as a boolean after resolving aliases.
+     *
+     * @param type the type to check
+     * @param symbolTable the symbol table used to resolve type aliases
+     * @return {@code true} if the resolved type is boolean or integer
+     * @throws SemanticException if the type cannot be resolved
+     */
     public static boolean conformsToBoolean(Type type, SymbolTable symbolTable) {
         return conformsToBoolean(resolveType(type, symbolTable));
     }
 
+    /**
+     * Checks whether a type can be used as an integer-compatible value.
+     *
+     * @param type the type to check
+     * @return {@code true} if the type is integer, real, or boolean
+     */
     public static boolean conformsToInteger(Type type) {
         if (type instanceof PrimitiveType primitiveType) {
             String name = primitiveType.typeName.toLowerCase();
@@ -208,6 +276,15 @@ public class TypeConformance {
         return false;
     }
 
+    /**
+     * Checks whether a type can be used as an integer-compatible value after
+     * resolving aliases.
+     *
+     * @param type the type to check
+     * @param symbolTable the symbol table used to resolve type aliases
+     * @return {@code true} if the resolved type is integer, real, or boolean
+     * @throws SemanticException if the type cannot be resolved
+     */
     public static boolean conformsToInteger(Type type, SymbolTable symbolTable) {
         return conformsToInteger(resolveType(type, symbolTable));
     }

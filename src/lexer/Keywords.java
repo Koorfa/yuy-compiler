@@ -3,6 +3,9 @@ package lexer;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Maps reserved Yuy keywords to their token types.
+ */
 public class Keywords {
 
     private static final Map<String, TokenType> keywords = new HashMap<>();
@@ -47,6 +50,12 @@ public class Keywords {
         keywords.put("continue", TokenType.CONTINUE);
     }
 
+    /**
+     * Looks up a reserved keyword.
+     *
+     * @param word the source word
+     * @return the corresponding token type, or {@code null} if the word is not a keyword
+     */
     public static TokenType getTokenType(String word) {
         return keywords.get(word);
     }
