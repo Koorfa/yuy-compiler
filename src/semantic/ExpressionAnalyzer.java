@@ -8,15 +8,33 @@ import java.util.List;
 import java.util.Set;
 import lexer.TokenType;
 
+/**
+ * Performs semantic analysis of expressions and infers expression types.
+ */
 public class ExpressionAnalyzer {
 
     private final SymbolTable symbolTable;
     private final Set<Symbol> variablesBeingInferred = new HashSet<>();
 
+    /**
+     * Creates an expression analyzer using the supplied symbol table.
+     *
+     * @param symbolTable the symbol table used for identifiers and declarations
+     */
     public ExpressionAnalyzer(SymbolTable symbolTable) {
         this.symbolTable = symbolTable;
     }
 
+    /**
+     * Analyzes an expression, validates its operands, and records its resolved
+     * type on the expression.
+     *
+     * @param expr the expression to analyze
+     * @return the resolved type of the expression, or {@code null} if the
+     *         expression is null
+     * @throws SemanticException if the expression is semantically invalid or
+     *                          contains an unknown expression or operator
+     */
     public Type analyze(Expression expr) {
         if (expr == null) return null;
 
@@ -59,6 +77,14 @@ public class ExpressionAnalyzer {
         return inferVariableType(symbol);
     }
 
+    /**
+     * Infers the type of a variable from its declaration or initializer.
+     *
+     * @param symbol the variable symbol whose type should be inferred
+     * @return the resolved variable type
+     * @throws SemanticException if inference is impossible or a cyclic inference
+     *                          is detected
+     */
     public Type inferVariableType(Symbol symbol) {
         if (symbol.getType() != null) {
             return TypeConformance.resolveType(symbol.getType(), symbolTable);
@@ -90,6 +116,15 @@ public class ExpressionAnalyzer {
         }
     }
 
+    /**
+     * Evaluates an expression that represents a compile-time integer constant.
+     *
+     * @param expression the integer constant expression
+     * @return the evaluated integer value
+     * @throws SemanticException if the expression is not a supported integer
+     *                          constant or arithmetic overflow or division by
+     *                          zero occurs
+     */
     public int evaluateIntegerConstant(Expression expression) {
         if (expression instanceof IntegerLiteral literal) {
             return literal.getValue();
@@ -175,6 +210,13 @@ public class ExpressionAnalyzer {
         }
 
         if (isArithmeticOperator(op)) {
+            // zero division check
+            if (op == TokenType.DIVIDE || op == TokenType.MODULO) {
+                if (binExpr.getRight() instanceof IntegerLiteral literal && literal.getValue() == 0) {
+                    throw new SemanticException("Division by zero");
+                }
+            }
+
             if (op == TokenType.MODULO) {
                 if (!isIntegerType(leftType) || !isIntegerType(rightType)) {
                     throw new SemanticException("Modulo operator (%) requires integer operands");
