@@ -1,0 +1,12 @@
+routine main() is
+    getValue(true)
+end
+
+routine getValue(flag : boolean) : integer
+is
+    if flag then
+        => 10
+    else
+        => 20
+    end
+end

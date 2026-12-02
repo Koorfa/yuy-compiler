@@ -499,6 +499,7 @@ public final class StatementGenerator {
 
         if (routine.returnType != null) {
             String resultType = context.getTypeMapper().getJasminType(routine.returnType);
+            context.getStackTracker().push(resultType);
             context.getWriter().emit(resultType.equals("D") ? "pop2" : "pop");
             context.getStackTracker().pop();
         }
