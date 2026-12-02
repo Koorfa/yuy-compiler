@@ -8,4 +8,11 @@ if "%~1"=="jasmin" (
     exit /b
 )
 
-java -cp "%SCRIPT_DIR%out" Main %*
+javac -d "%SCRIPT_DIR%src" -sourcepath "%SCRIPT_DIR%src" "%SCRIPT_DIR%src\Main.java"
+
+if errorlevel 1 (
+    echo Compilation failed!
+    exit /b 1
+)
+
+java -cp "%SCRIPT_DIR%src" Main %*

@@ -23,7 +23,7 @@ cd yuy-compiler
 
 **Windows:**
 ```cmd
-build.bat
+.\build.bat
 ```
 
 ## Usage
