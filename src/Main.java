@@ -6,6 +6,8 @@ import lexer.Lexer;
 import parser.Parser;
 import semantic.DeclarationsAnalyzer;
 import semantic.StatementsAnalyzer;
+import optimizer.ConstantExpressionOptimizer;
+import optimizer.UnreachableCodeOptimizer;
 
 import java.io.IOException;
 import java.lang.reflect.Array;
@@ -91,6 +93,12 @@ public final class Main {
                 declarations.getSymbolTable());
 
         statements.analyze(program);
+
+        ConstantExpressionOptimizer constOptimizer = new ConstantExpressionOptimizer();
+        constOptimizer.optimize(program);
+
+        UnreachableCodeOptimizer unreachableOptimizer = new UnreachableCodeOptimizer();
+        unreachableOptimizer.optimize(program);
 
         return program;
     }
