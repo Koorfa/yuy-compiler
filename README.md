@@ -1,45 +1,74 @@
-### 1. Build the compiler
+# Yuy Compiler
 
-**Linux/macOS**
+A compiler for the **Yuy** language targeting JVM bytecode via Jasmin.
 
-```bash
-mkdir -p out
-javac -d out $(find src -name "*.java")
-```
+## Requirements
 
-**Windows (PowerShell)**
+- JDK 11+
+- `tools/jasmin.jar` (included in the repo)
 
-```powershell
-New-Item -ItemType Directory -Force out | Out-Null
-javac -d out (Get-ChildItem -Recurse -Filter *.java src | ForEach-Object { $_.FullName })
-```
-
-### 2. Point at Jasmin (absolute path required)
-
-**Linux/macOS**
+## Clone
 
 ```bash
-export JASMIN_JAR=$(realpath ./tools/jasmin.jar)
+git clone <repo-url>
+cd yuy-compiler
 ```
 
-**Windows (PowerShell)**
+## Build
 
-```powershell
-$env:JASMIN_JAR = (Resolve-Path .\tools\jasmin.jar).Path
-```
-
-## 3. Run the comliper
-
+**Linux / macOS:**
 ```bash
-# Print AST
-java -cp out Main tests/testN.yuy
+./build.sh
+```
 
-# Emit Jasmin code
-java -cp out Main --jasmin tests/testN.yuy output/YuyProgram.j
+**Windows:**
+```cmd
+build.bat
+```
 
-# Compile .yuy to JVM bytecode (needs JASMIN_JAR)
-java -cp out Main --compile tests/testN.yuy output
+## Usage
 
-# Compile and run a routine (needs JASMIN_JAR)
-java -cp out Main --run tests/testN.yuy ROUTINE_NAME
+**Linux / macOS:**
+```bash
+./yuy tests/testN.yuy
+./yuy --jasmin tests/testN.yuy output/YuyProgram.j
+./yuy --compile tests/testN.yuy output
+./yuy --run tests/testN.yuy ROUTINE_NAME
+```
+
+**Windows:**
+```cmd
+yuy tests\testN.yuy
+yuy --jasmin tests\testN.yuy output\YuyProgram.j
+yuy --compile tests\testN.yuy output
+yuy --run tests\testN.yuy ROUTINE_NAME
+```
+
+## Working with Jasmin output
+
+To manually assemble an edited `.j` file:
+
+**Linux / macOS:**
+```bash
+java -jar tools/jasmin.jar output/YuyProgram.j
+java -cp output YuyProgram
+```
+
+**Windows:**
+```cmd
+java -jar tools\jasmin.jar output\YuyProgram.j
+java -cp output YuyProgram
+```
+
+## Project structure
+
+```
+yuy-compiler/
+├── src/              # Compiler sources
+├── tools/jasmin.jar  # Jasmin assembler
+├── tests/            # .yuy test programs
+├── build.sh          # Build script (Unix)
+├── build.bat         # Build script (Windows)
+├── yuy               # Runner script (Unix)
+└── yuy.bat           # Runner script (Windows)
 ```
