@@ -1,0 +1,1 @@
+type InvalidSize is array [1 / 0] integer

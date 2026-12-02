@@ -1,0 +1,6 @@
+routine main() is
+    if true then
+        var hidden: integer is 1
+    end
+    print hidden
+end
