@@ -1,0 +1,30 @@
+type IntArray is array[10] integer
+
+# returns index; if not found -1
+routine find_element(arr: IntArray, size: integer, target: integer): integer is
+    for i in 1 .. size loop
+        if arr[i] = target then
+            => i
+        end
+    end
+    
+    => -1
+end
+
+routine main() is
+    var data: IntArray
+    
+    data[1] := 42
+    data[2] := 15
+    data[3] := 8
+    data[4] := 99
+    data[5] := 23
+    
+    var foundIndex is find_element(data, 5, 8)
+    print foundIndex
+
+    var missingIndex is find_element(data, 5, 100)
+    print missingIndex
+
+    print find_element(data, 5, 42)
+end
