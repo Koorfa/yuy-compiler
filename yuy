@@ -1,0 +1,4 @@
+#!/bin/bash
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+export JASMIN_JAR="$SCRIPT_DIR/tools/jasmin.jar"
+java -cp "$SCRIPT_DIR/out" Main "$@"
