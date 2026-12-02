@@ -38,10 +38,10 @@ cd yuy-compiler
 
 **Windows:**
 ```cmd
-yuy tests\testN.yuy
-yuy --jasmin tests\testN.yuy output\YuyProgram.j
-yuy --compile tests\testN.yuy output
-yuy --run tests\testN.yuy ROUTINE_NAME
+.\yuy tests\testN.yuy
+.\yuy --jasmin tests\testN.yuy output\YuyProgram.j
+.\yuy --compile tests\testN.yuy output
+.\yuy --run tests\testN.yuy ROUTINE_NAME
 ```
 
 ## Working with Jasmin output
