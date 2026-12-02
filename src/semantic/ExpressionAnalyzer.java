@@ -210,6 +210,13 @@ public class ExpressionAnalyzer {
         }
 
         if (isArithmeticOperator(op)) {
+            // zero division check
+            if (op == TokenType.DIVIDE || op == TokenType.MODULO) {
+                if (binExpr.getRight() instanceof IntegerLiteral literal && literal.getValue() == 0) {
+                    throw new SemanticException("Division by zero");
+                }
+            }
+
             if (op == TokenType.MODULO) {
                 if (!isIntegerType(leftType) || !isIntegerType(rightType)) {
                     throw new SemanticException("Modulo operator (%) requires integer operands");
