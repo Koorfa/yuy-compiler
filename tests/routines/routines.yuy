@@ -1,7 +1,9 @@
+# expr body
 routine add(x : integer, y : integer) :
 integer
 => x + y
 
+# block body
 routine test_routine() is
     var result : integer
 
