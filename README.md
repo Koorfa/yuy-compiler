@@ -57,7 +57,7 @@ java -cp output YuyProgram
 **Windows:**
 ```cmd
 java -jar tools\jasmin.jar output\YuyProgram.j
-java -cp output YuyProgram
+java -cp output YuyEntryPoint ROUTINE_NAME
 ```
 
 ## Project structure
