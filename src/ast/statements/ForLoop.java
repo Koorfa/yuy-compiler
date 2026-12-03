@@ -3,13 +3,30 @@ package ast.statements;
 import ast.Body;
 import ast.expressions.Expression;
 
+/**
+ * Represents an indexed for-loop statement.
+ */
 public class ForLoop extends Statement {
+    /** Name of the loop variable. */
     public String variable;
+    /** Inclusive starting expression. */
     public Expression start;
+    /** Inclusive ending expression. */
     public Expression end;
+    /** Whether iteration proceeds in reverse. */
     public boolean reverse;
+    /** Statements executed on each iteration. */
     public Body body;
 
+    /**
+     * Creates a for-loop statement.
+     *
+     * @param variable loop variable name
+     * @param start starting expression
+     * @param end ending expression
+     * @param reverse whether iteration is reversed
+     * @param body loop body
+     */
     public ForLoop(String variable, Expression start, Expression end,
             boolean reverse, Body body) {
         this.variable = variable;

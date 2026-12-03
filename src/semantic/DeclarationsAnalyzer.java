@@ -14,15 +14,27 @@ import ast.types.Type;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Collects declarations and validates their types and symbol bindings.
+ */
 public class DeclarationsAnalyzer {
 
     private final SymbolTable symbolTable;
     private ExpressionAnalyzer expressionAnalyzer;
 
+    /**
+     * Creates a declaration analyzer with an empty symbol table.
+     */
     public DeclarationsAnalyzer() {
         this.symbolTable = new SymbolTable();
     }
 
+    /**
+     * Analyzes top-level declarations and their inferred or explicit types.
+     *
+     * @param program program whose declarations are analyzed
+     * @throws SemanticException when declarations are invalid or inconsistent
+     */
     public void analyze(Program program) {
         for (Declaration declaration : program.declarations) {
             collectDeclaration(declaration);
@@ -256,6 +268,11 @@ public class DeclarationsAnalyzer {
         return type.getClass().getSimpleName();
     }
 
+    /**
+     * Returns the symbol table produced by declaration analysis.
+     *
+     * @return collected declarations and symbols
+     */
     public SymbolTable getSymbolTable() {
         return symbolTable;
     }

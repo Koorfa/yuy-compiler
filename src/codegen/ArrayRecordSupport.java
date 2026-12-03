@@ -4,6 +4,9 @@ import ast.types.*;
 import semantic.SymbolTable;
 import semantic.TypeConformance;
 
+/**
+ * Utilities for describing array and record values passed through runtime support.
+ */
 final class ArrayRecordSupport {
     private ArrayRecordSupport() {}
 

@@ -3,12 +3,20 @@ package lexer;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Converts Yuy source text into a sequence of lexical tokens
+ */
 public class Lexer {
     private final String source;
     private int position;
     private int line;
     private int column;
 
+    /**
+     * Creates a lexer for the source text
+     *
+     * @param source the source text to tokenize
+     */
     public Lexer(String source) {
         this.source = source;
         this.position = 0;
@@ -16,6 +24,12 @@ public class Lexer {
         this.column = 1;
     }
 
+    /**
+     * Scans the complete source and produces its tokens
+     *
+     * @return the tokens found in the source, ending with an EOF token
+     * @throws LexerException when the source contains invalid lexical input
+     */
     public List<Token> tokenize() {
         List<Token> tokens = new ArrayList<>();
         while (!isEOF()) {
@@ -29,6 +43,11 @@ public class Lexer {
         return tokens;
     }
 
+    /**
+     * Reads the token beginning at the current source position
+     *
+     * @return the next token, or {@code null} after reporting an invalid character
+     */
     private Token nextToken() {
         char c = peekChar();
         if (Character.isLetter(c)) {
@@ -103,6 +122,11 @@ public class Lexer {
         }
     }
 
+    /**
+     * Reads an identifier or reserved keyword beginning at the current position
+     *
+     * @return the identifier or keyword token
+     */
     private Token readIdentifier() {
         int startLine = line;
         int startColumn = column;
@@ -125,6 +149,12 @@ public class Lexer {
         return new Token(type, lexeme, startLine, startColumn);
     }
 
+    /**
+     * Reads an integer or real literal beginning at the current position
+     *
+     * @return the numeric literal token
+     * @throws LexerException when the numeric literal is outside its supported range
+     */
     private Token readNumber() {
         int startLine = line;
         int startColumn = column;
@@ -163,11 +193,25 @@ public class Lexer {
         }
     }
 
+    /**
+     * Reports a lexer error at the current source position
+     *
+     * @param message description of the lexical error
+     * @throws LexerException always
+     */
     private void error(String message) {
         throw new LexerException(
                 "Lexer error at line " + line + ", column " + column + ": " + message);
     }
 
+    /**
+     * Reports a lexer error at an explicit source position
+     *
+     * @param message description of the lexical error
+     * @param errorLine the source line of the error
+     * @param errorColumn the source column of the error
+     * @throws LexerException always
+     */
     private void error(String message, int errorLine, int errorColumn) {
         throw new LexerException(
                 "Lexer error at line " + errorLine + ", column " + errorColumn + ": " + message);

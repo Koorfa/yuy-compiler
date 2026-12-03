@@ -10,22 +10,40 @@ import java.util.List;
 import lexer.Token;
 import lexer.TokenType;
 
+/**
+ * Builds an abstract syntax tree from a token stream.
+ */
 public class Parser {
 
     private final List<Token> tokens;
     private int position;
     private Token currentToken;
 
+    /**
+     * Creates a parser for the supplied tokens.
+     *
+     * @param tokens token stream, including an EOF token
+     */
     public Parser(List<Token> tokens) {
         this.tokens = tokens;
         this.position = 0;
         this.currentToken = tokens.get(0);
     }
 
+    /**
+     * Returns the token at the current position.
+     *
+     * @return current token
+     */
     public Token peek() {
         return currentToken;
     }
 
+    /**
+     * Returns the token after the current position.
+     *
+     * @return next token, or the final token when already at the end
+     */
     public Token peekNext() {
         if (position + 1 < tokens.size()) {
             return tokens.get(position + 1);
@@ -34,10 +52,23 @@ public class Parser {
         return tokens.get(tokens.size() - 1);
     }
 
+    /**
+     * Checks whether the current token has the requested type.
+     *
+     * @param type token type to check
+     * @return {@code true} when the current token matches
+     */
     public boolean check(TokenType type) {
         return currentToken.getType() == type;
     }
 
+    /**
+     * Consumes the current token if it has the requested type.
+     *
+     * @param type expected token type
+     * @return consumed token
+     * @throws ParseException when the current token has a different type
+     */
     public Token consume(TokenType type) {
         if (!check(type)) {
             throw error("Expected " + type + ", but found " + currentToken.getType());
@@ -53,6 +84,12 @@ public class Parser {
         return token;
     }
 
+    /**
+     * Consumes a token of the requested type if present.
+     *
+     * @param type token type to match
+     * @return {@code true} when the token was consumed
+     */
     public boolean match(TokenType type) {
         if (check(type)) {
             consume(type);
@@ -62,6 +99,7 @@ public class Parser {
         return false;
     }
 
+    /** Consumes all adjacent semicolon separators at the current position. */
     public void skipSeparators() {
         while (check(TokenType.SEMICOLON)) {
             consume(TokenType.SEMICOLON);
@@ -79,6 +117,11 @@ public class Parser {
         );
     }
 
+    /**
+     * Parses a logical expression.
+     *
+     * @return parsed expression
+     */
     public Expression parseExpression() {
         Expression left = parseRelation();
 
@@ -97,6 +140,11 @@ public class Parser {
         return left;
     }
 
+    /**
+     * Parses a comparison expression.
+     *
+     * @return parsed expression
+     */
     public Expression parseRelation() {
         Expression left = parseSimple();
 
@@ -118,6 +166,11 @@ public class Parser {
         return left;
     }
 
+    /**
+     * Parses an additive expression.
+     *
+     * @return parsed expression
+     */
     public Expression parseSimple() {
         Expression left = parseFactor();
 
@@ -135,6 +188,11 @@ public class Parser {
         return left;
     }
 
+    /**
+     * Parses a multiplicative expression.
+     *
+     * @return parsed expression
+     */
     public Expression parseFactor() {
         Expression left = parseSummand();
 
@@ -153,6 +211,11 @@ public class Parser {
         return left;
     }
 
+        /**
+         * Parses a parenthesized expression or a primary expression.
+         *
+         * @return parsed expression
+         */
         public Expression parseSummand() {
             if (match(TokenType.LEFT_PAREN)) {
                 Expression expression = parseExpression();
@@ -163,6 +226,12 @@ public class Parser {
             return parsePrimary();
         }
 
+        /**
+         * Parses a literal, unary expression, routine call, or modifiable primary.
+         *
+         * @return parsed primary expression
+         * @throws ParseException when no expression begins at the current token
+         */
         public Expression parsePrimary() {
 
             if (match(TokenType.PLUS)) {
@@ -215,6 +284,11 @@ public class Parser {
             throw error("Expected expression");
         }
 
+        /**
+         * Parses an identifier with optional field and array-access suffixes.
+         *
+         * @return parsed modifiable primary
+         */
         public ModifiablePrimary parseModifiablePrimary() {
             Token token = consume(TokenType.IDENTIFIER);
 
@@ -248,6 +322,11 @@ public class Parser {
             return result;
         }
 
+        /**
+         * Parses a routine-call expression.
+         *
+         * @return parsed routine call
+         */
         public RoutineCallExpression parseRoutineCallExpression() {
             Token name = consume(TokenType.IDENTIFIER);
 
@@ -431,6 +510,11 @@ public class Parser {
         return new RoutineHeader(name, parameters, returnType);
     }
 
+    /**
+     * Parses a routine body without consuming the enclosing {@code end}.
+     *
+     * @return parsed routine body
+     */
     public Body parseRoutineBody() {
         return parseBody();
     }
@@ -465,6 +549,11 @@ public class Parser {
         return new ParameterDeclaration(name, type);
     }
 
+    /**
+     * Parses statements and declarations until {@code end}, {@code else}, or EOF.
+     *
+     * @return parsed body
+     */
     public Body parseBody() {
         List<ASTNode> nodes = new ArrayList<>();
 
@@ -565,6 +654,12 @@ public class Parser {
         return new IdentifierType(name);
     }
 
+    /**
+     * Parses the statement beginning at the current token.
+     *
+     * @return parsed statement
+     * @throws ParseException when no statement type matches
+     */
     public Statement parseStatement() {
         if (check(TokenType.IF)) return parseIfStatement();
         if (check(TokenType.WHILE)) return parsWhileLoop();
@@ -576,6 +671,11 @@ public class Parser {
         throw error("Exprected statement");
     }
 
+    /**
+     * Parses an if-then statement with an optional else branch.
+     *
+     * @return parsed conditional statement
+     */
     public IfStatement parseIfStatement() {
         consume(TokenType.IF);
         Expression condition = parseExpression();
@@ -589,6 +689,11 @@ public class Parser {
         return new IfStatement(condition, thenBody, elseBody);
     }
 
+    /**
+     * Parses a while-loop statement.
+     *
+     * @return parsed while loop
+     */
     public WhileLoop parsWhileLoop() {
         consume(TokenType.WHILE);
         Expression condition = parseExpression();
@@ -598,6 +703,11 @@ public class Parser {
         return new WhileLoop(condition, body);
     }
 
+    /**
+     * Parses a for-loop statement.
+     *
+     * @return parsed for loop
+     */
     public ForLoop parseForLoop() {
         consume(TokenType.FOR);
         String variable = consume(TokenType.IDENTIFIER).getLexeme();
@@ -614,6 +724,11 @@ public class Parser {
         return new ForLoop(variable, start, end, reverse, body);
     }
 
+    /**
+     * Parses a print statement with a comma-separated expression list.
+     *
+     * @return parsed print statement
+     */
     public PrintStatement parsePrintStatement() {
         consume(TokenType.PRINT);
         List<Expression> expressions = new ArrayList<>();
@@ -625,16 +740,31 @@ public class Parser {
         return new PrintStatement(expressions);
     }
 
+    /**
+     * Parses a break statement.
+     *
+     * @return parsed break statement
+     */
     public BreakStatement parseBreakStatement() {
         consume(TokenType.BREAK);
         return new BreakStatement();
     }
 
+    /**
+     * Parses a continue statement.
+     *
+     * @return parsed continue statement
+     */
     public ContinueStatement parseContinueStatement() {
         consume(TokenType.CONTINUE);
         return new ContinueStatement();
     }
 
+    /**
+     * Parses an assignment or routine call statement.
+     *
+     * @return parsed statement
+     */
     public Statement parseAssignment() {
         if (peekNext().getType() == TokenType.LEFT_PAREN) {
             return parseRoutineCallStatement();
@@ -646,6 +776,11 @@ public class Parser {
         return new Assignment(target, value);
     }
 
+    /**
+     * Parses a routine call used as a statement.
+     *
+     * @return parsed routine call statement
+     */
     public RoutineCallStatement parseRoutineCallStatement() {
         String name = consume(TokenType.IDENTIFIER).getLexeme();
         consume(TokenType.LEFT_PAREN);
@@ -660,6 +795,11 @@ public class Parser {
         return new RoutineCallStatement(name, args);
     }
 
+    /**
+     * Parses a return statement introduced by {@code ->}.
+     *
+     * @return parsed return statement
+     */
     public ReturnStatement parseReturnStatement() {
         consume(TokenType.ARROW);
         Expression value = parseExpression();

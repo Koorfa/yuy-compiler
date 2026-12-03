@@ -23,12 +23,22 @@ import ast.statements.ReturnStatement;
 import ast.statements.RoutineCallStatement;
 import ast.statements.WhileLoop;
 
+/**
+ * Emits Jasmin instructions for Yuy statements and statement blocks.
+ */
 public final class StatementGenerator {
     private final CodegenContext context;
     private final ExpressionGenerator expressions;
     private final CodeGenPrepPass prep;
     private final Stack<LoopContext> loops = new Stack<>();
 
+    /**
+     * Creates a statement generator using the shared code-generation context.
+     *
+     * @param context code-generation context
+     * @param expressions expression generator
+     * @param prep symbol allocation preparation pass
+     */
     public StatementGenerator(
             CodegenContext context,
             ExpressionGenerator expressions,
@@ -39,6 +49,12 @@ public final class StatementGenerator {
         this.prep = Objects.requireNonNull(prep, "prep");
     }
 
+    /**
+     * Generates Jasmin instructions for one statement.
+     *
+     * @param statement statement to generate
+     * @throws CodeGenException when the statement type is unsupported
+     */
     public void generate(Statement statement) {
         switch (statement) {
             case null -> throw new NullPointerException("statement");
@@ -55,6 +71,11 @@ public final class StatementGenerator {
         }
     }
 
+    /**
+     * Generates instructions for all nodes in a body.
+     *
+     * @param body body to generate, or {@code null} to emit nothing
+     */
     public void generateBody(Body body) {
         if (body == null)
             return;
@@ -553,10 +574,20 @@ public final class StatementGenerator {
         };
     }
 
+    /**
+     * Returns the maximum number of JVM local slots used.
+     *
+     * @return maximum local-slot count
+     */
     public int getMaxLocals() {
         return context.getVariableManager().getMaxLocals();
     }
 
+    /**
+     * Returns the maximum operand-stack depth observed.
+     *
+     * @return maximum stack depth in JVM words
+     */
     public int getMaxStack() {
         return context.getStackTracker().getMaxDepth();
     }

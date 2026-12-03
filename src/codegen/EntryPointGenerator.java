@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Generates a JVM entry-point class for invoking Yuy routines.
+ */
 public final class EntryPointGenerator {
 
     private static final Pattern METHOD_PATTERN = Pattern.compile(
@@ -34,6 +37,9 @@ public final class EntryPointGenerator {
 
     /**
      * Reads generated YuyProgram Jasmin and creates YuyEntryPoint Jasmin.
+     *
+     * @param programJasmin generated Jasmin source for YuyProgram
+     * @return Jasmin source for a runnable YuyEntryPoint class
      */
     public static String generate(String programJasmin) {
         List<Routine> routines = findRoutines(programJasmin);

@@ -4,7 +4,15 @@ import ast.*;
 import ast.declarations.*;
 import ast.statements.*;
 
+/**
+ * Removes statements that occur after a return in a routine body.
+ */
 public class UnreachableCodeOptimizer {
+    /**
+     * Removes unreachable statements from every routine in the program.
+     *
+     * @param program program to optimize in place
+     */
     public void optimize(Program program) {
         for (Declaration decl : program.declarations) {
             if (decl instanceof RoutineDeclaration routine) {

@@ -1,5 +1,8 @@
 package ast.statements;
 
+/**
+ * Represents a break from the nearest enclosing loop.
+ */
 public class BreakStatement extends Statement {
     
     @Override

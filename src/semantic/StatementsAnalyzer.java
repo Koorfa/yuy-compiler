@@ -8,6 +8,9 @@ import ast.expressions.*;
 import ast.statements.*;
 import ast.types.*;
 
+/**
+ * Performs semantic checks for statements and routine bodies.
+ */
 public class StatementsAnalyzer {
     private final SymbolTable symbolTable;
     private final ExpressionAnalyzer expressionAnalyzer;
@@ -15,11 +18,22 @@ public class StatementsAnalyzer {
     private int currentScopeLevel = 0;
     private Type currentReturnType;
 
+    /**
+     * Creates a statement analyzer using the supplied symbol table.
+     *
+     * @param symbolTable declarations and symbols collected by the declaration pass
+     */
     public StatementsAnalyzer(SymbolTable symbolTable) {
         this.symbolTable = symbolTable;
         this.expressionAnalyzer = new ExpressionAnalyzer(symbolTable);
     }
 
+    /**
+     * Checks all executable statements and routine bodies in a program.
+     *
+     * @param program program to validate
+     * @throws SemanticException when a statement or expression is invalid
+     */
     public void analyze(Program program) {
         for (Declaration decl : program.declarations) {
             if (decl instanceof RoutineDeclaration routine) {
@@ -39,6 +53,12 @@ public class StatementsAnalyzer {
         }
     }
 
+    /**
+     * Checks a routine's parameters and body in a routine scope.
+     *
+     * @param routine routine declaration to validate
+     * @throws SemanticException when the routine body is invalid
+     */
     public void checkRoutine(RoutineDeclaration routine) {
         Type previousReturnType = currentReturnType;
         currentReturnType = routine.returnType;

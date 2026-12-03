@@ -19,11 +19,19 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Command-line entry point for lexing, parsing, semantic analysis, and code generation.
+ */
 public final class Main {
 
     private Main() {
     }
 
+    /**
+     * Runs the compiler with the supplied command-line arguments.
+     *
+     * @param args compiler mode and input/output paths
+     */
     public static void main(String[] args) {
         try {
             if (args.length == 3 && args[0].equals("--jasmin")) {
@@ -333,6 +341,13 @@ final class YuyRuntime {
     private YuyRuntime() {
     }
 
+    /**
+     * Allocates an array or record value described by a runtime type specification.
+     *
+     * @param spec runtime allocation specification
+     * @return allocated aggregate value
+     * @throws RuntimeException when allocation or reflective construction fails
+     */
     public static Object allocate(String spec) {
         try {
             if (spec.startsWith("R:")) {
