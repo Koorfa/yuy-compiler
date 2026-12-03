@@ -189,6 +189,7 @@ public class StatementsAnalyzer {
 
     private void checkFor(ForLoop loop) {
         Type startType = expressionAnalyzer.analyze(loop.start);
+        Type loopVarType;
 
         if (loop.end != null) {
             Type endType = expressionAnalyzer.analyze(loop.end);
@@ -196,10 +197,12 @@ public class StatementsAnalyzer {
                     !TypeConformance.conformsToInteger(endType, symbolTable)) {
                 throw new SemanticException("For range requires integer");
             }
+            loopVarType = PrimitiveType.INTEGER;
         } else {
-            if (!(startType instanceof ArrayType)) {
+            if (!(startType instanceof ArrayType arrayType)) {
                 throw new SemanticException("For-each requires array");
             }
+            loopVarType = arrayType.elementType;
         }
 
         loopDepth += 1;
@@ -207,7 +210,7 @@ public class StatementsAnalyzer {
         currentScopeLevel += 1;
 
         Symbol loopVar = new Symbol(
-                loop.variable, PrimitiveType.INTEGER, SymbolCategory.VARIABLE, null, null);
+                loop.variable, loopVarType, SymbolCategory.VARIABLE, null, null);
         symbolTable.add(loopVar);
 
         checkBody(loop.body);
