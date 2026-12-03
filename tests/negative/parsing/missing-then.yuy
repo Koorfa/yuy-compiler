@@ -1,0 +1,5 @@
+routine main() is
+    if true
+        print 1
+    end
+end

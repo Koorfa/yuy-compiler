@@ -1,0 +1,6 @@
+type Numbers is array [2] integer
+
+routine main() is
+    var values: Numbers
+    print values[3]
+end
