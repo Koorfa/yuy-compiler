@@ -25,6 +25,7 @@ import ast.declarations.RoutineDeclaration;
 /**
  * Simplifies supported constant unary and binary expressions in the AST.
  */
+
 public class ConstantExpressionOptimizer {
 
     /**
@@ -38,8 +39,7 @@ public class ConstantExpressionOptimizer {
             if (declaration instanceof VariableDeclaration variable
                     && variable.initializer != null) {
 
-                variable.initializer =
-                        optimizeExpression(variable.initializer);
+                variable.initializer = optimizeExpression(variable.initializer);
             } else if (declaration instanceof RoutineDeclaration routine) {
                 if (routine.body != null) {
                     optimizeBody(routine.body);
@@ -54,7 +54,8 @@ public class ConstantExpressionOptimizer {
      * @param body the body to optimize, or {@code null} when absent
      */
     public void optimizeBody(Body body) {
-        if (body == null || body.nodes == null) return;
+        if (body == null || body.nodes == null)
+            return;
 
         for (int i = 0; i < body.nodes.size(); i++) {
             ASTNode node = body.nodes.get(i);
@@ -67,7 +68,8 @@ public class ConstantExpressionOptimizer {
     }
 
     /**
-     * Simplifies supported statement expressions and recursively visits nested bodies.
+     * Simplifies supported statement expressions and recursively visits nested
+     * bodies.
      *
      * @param stmt the statement to optimize
      */
@@ -100,17 +102,23 @@ public class ConstantExpressionOptimizer {
             case ReturnStatement returnStmt -> {
                 returnStmt.value = optimizeExpression(returnStmt.value);
             }
-            default -> {}
+            default -> {
+            }
         }
     }
 
     /**
-     * Recursively folds supported literal operations, leaving unsupported operations unevaluated.
+     * Recursively folds supported literal operations, leaving unsupported
+     * operations unevaluated.
      *
      * @param expression the expression to simplify
      * @return the simplified expression
      */
     public Expression optimizeExpression(Expression expression) {
+
+        if (expression == null) {
+            return null;
+        }
 
         if (expression instanceof UnaryExpression unary) {
 
@@ -118,34 +126,45 @@ public class ConstantExpressionOptimizer {
 
             if (operand instanceof IntegerLiteral intLiteral) {
                 if (unary.getOperator() == TokenType.MINUS) {
-                    return new IntegerLiteral(-intLiteral.getValue());
+                    return copyAnnotations(
+                            unary,
+                            new IntegerLiteral(-intLiteral.getValue()));
                 }
 
                 if (unary.getOperator() == TokenType.PLUS) {
-                    return new IntegerLiteral(intLiteral.getValue());
+                    return copyAnnotations(
+                            unary,
+                            new IntegerLiteral(intLiteral.getValue()));
                 }
             }
 
             if (operand instanceof RealLiteral realLiteral) {
                 if (unary.getOperator() == TokenType.MINUS) {
-                    return new RealLiteral(-realLiteral.getValue());
+                    return copyAnnotations(
+                            unary,
+                            new RealLiteral(-realLiteral.getValue()));
                 }
 
                 if (unary.getOperator() == TokenType.PLUS) {
-                    return new RealLiteral(realLiteral.getValue());
+                    return copyAnnotations(
+                            unary,
+                            new RealLiteral(realLiteral.getValue()));
                 }
             }
 
             if (operand instanceof BooleanLiteral bool
                     && unary.getOperator() == TokenType.NOT) {
 
-                return new BooleanLiteral(!bool.getValue());
+                return copyAnnotations(
+                        unary,
+                        new BooleanLiteral(!bool.getValue()));
             }
 
-            return new UnaryExpression(
-                    unary.getOperator(),
-                    operand
-            );
+            return copyAnnotations(
+                    unary,
+                    new UnaryExpression(
+                            unary.getOperator(),
+                            operand));
         }
 
         if (expression instanceof BinaryExpression binary) {
@@ -160,64 +179,47 @@ public class ConstantExpressionOptimizer {
                 int b = rightInt.getValue();
 
                 if (binary.getOperator() == TokenType.PLUS) {
-                    return new IntegerLiteral(a + b);
+                    return copyAnnotations(binary, new IntegerLiteral(a + b));
                 }
 
                 if (binary.getOperator() == TokenType.MINUS) {
-                    return new IntegerLiteral(a - b);
+                    return copyAnnotations(binary, new IntegerLiteral(a - b));
                 }
 
-                if (binary.getOperator() == TokenType.DIVIDE) {
-                    if (b == 0) {
-                        return new BinaryExpression(
-                                left,
-                                binary.getOperator(),
-                                right
-                        );
-                    }
-
-                    return new IntegerLiteral(a / b);
+                if (binary.getOperator() == TokenType.DIVIDE && b != 0) {
+                    return copyAnnotations(binary, new IntegerLiteral(a / b));
                 }
 
-                if (binary.getOperator() == TokenType.MODULO) {
-                    if (b == 0) {
-                        return new BinaryExpression(
-                                left,
-                                binary.getOperator(),
-                                right
-                        );
-                    }
-
-                    return new IntegerLiteral(a % b);
+                if (binary.getOperator() == TokenType.MODULO && b != 0) {
+                    return copyAnnotations(binary, new IntegerLiteral(a % b));
                 }
 
                 if (binary.getOperator() == TokenType.MULTIPLY) {
-                    return new IntegerLiteral(a * b);
+                    return copyAnnotations(binary, new IntegerLiteral(a * b));
                 }
 
-
                 if (binary.getOperator() == TokenType.LESS) {
-                    return new BooleanLiteral(a < b);
+                    return copyAnnotations(binary, new BooleanLiteral(a < b));
                 }
 
                 if (binary.getOperator() == TokenType.LESS_EQUAL) {
-                    return new BooleanLiteral(a <= b);
+                    return copyAnnotations(binary, new BooleanLiteral(a <= b));
                 }
 
                 if (binary.getOperator() == TokenType.EQUAL) {
-                    return new BooleanLiteral(a == b);
+                    return copyAnnotations(binary, new BooleanLiteral(a == b));
                 }
 
                 if (binary.getOperator() == TokenType.GREATER) {
-                    return new BooleanLiteral(a > b);
+                    return copyAnnotations(binary, new BooleanLiteral(a > b));
                 }
 
                 if (binary.getOperator() == TokenType.GREATER_EQUAL) {
-                    return new BooleanLiteral(a >= b);
+                    return copyAnnotations(binary, new BooleanLiteral(a >= b));
                 }
 
                 if (binary.getOperator() == TokenType.NOT_EQUAL) {
-                    return new BooleanLiteral(a != b);
+                    return copyAnnotations(binary, new BooleanLiteral(a != b));
                 }
             }
 
@@ -228,45 +230,44 @@ public class ConstantExpressionOptimizer {
                 double b = rightReal.getValue();
 
                 if (binary.getOperator() == TokenType.PLUS) {
-                    return new RealLiteral(a + b);
+                    return copyAnnotations(binary, new RealLiteral(a + b));
                 }
 
                 if (binary.getOperator() == TokenType.MINUS) {
-                    return new RealLiteral(a - b);
+                    return copyAnnotations(binary, new RealLiteral(a - b));
                 }
 
                 if (binary.getOperator() == TokenType.MULTIPLY) {
-                    return new RealLiteral(a * b);
+                    return copyAnnotations(binary, new RealLiteral(a * b));
                 }
 
-                if (binary.getOperator() == TokenType.DIVIDE && b != 0) {
-                    return new RealLiteral(a / b);
+                if (binary.getOperator() == TokenType.DIVIDE && b != 0.0) {
+                    return copyAnnotations(binary, new RealLiteral(a / b));
                 }
 
                 if (binary.getOperator() == TokenType.LESS) {
-                    return new BooleanLiteral(a < b);
+                    return copyAnnotations(binary, new BooleanLiteral(a < b));
                 }
 
                 if (binary.getOperator() == TokenType.LESS_EQUAL) {
-                    return new BooleanLiteral(a <= b);
+                    return copyAnnotations(binary, new BooleanLiteral(a <= b));
                 }
 
                 if (binary.getOperator() == TokenType.GREATER) {
-                    return new BooleanLiteral(a > b);
+                    return copyAnnotations(binary, new BooleanLiteral(a > b));
                 }
 
                 if (binary.getOperator() == TokenType.GREATER_EQUAL) {
-                    return new BooleanLiteral(a >= b);
+                    return copyAnnotations(binary, new BooleanLiteral(a >= b));
                 }
 
                 if (binary.getOperator() == TokenType.EQUAL) {
-                    return new BooleanLiteral(a == b);
+                    return copyAnnotations(binary, new BooleanLiteral(a == b));
                 }
 
                 if (binary.getOperator() == TokenType.NOT_EQUAL) {
-                    return new BooleanLiteral(a != b);
+                    return copyAnnotations(binary, new BooleanLiteral(a != b));
                 }
-
             }
 
             if (left instanceof BooleanLiteral leftBool
@@ -276,33 +277,42 @@ public class ConstantExpressionOptimizer {
                 boolean b = rightBool.getValue();
 
                 if (binary.getOperator() == TokenType.AND) {
-                    return new BooleanLiteral(a && b);
+                    return copyAnnotations(binary, new BooleanLiteral(a && b));
                 }
 
                 if (binary.getOperator() == TokenType.OR) {
-                    return new BooleanLiteral(a || b);
+                    return copyAnnotations(binary, new BooleanLiteral(a || b));
                 }
 
                 if (binary.getOperator() == TokenType.XOR) {
-                    return new BooleanLiteral(a ^ b);
+                    return copyAnnotations(binary, new BooleanLiteral(a ^ b));
                 }
 
                 if (binary.getOperator() == TokenType.EQUAL) {
-                    return new BooleanLiteral(a == b);
+                    return copyAnnotations(binary, new BooleanLiteral(a == b));
                 }
 
                 if (binary.getOperator() == TokenType.NOT_EQUAL) {
-                    return new BooleanLiteral(a != b);
+                    return copyAnnotations(binary, new BooleanLiteral(a != b));
                 }
             }
 
-            return new BinaryExpression(
-                    left,
-                    binary.getOperator(),
-                    right
-            );
+            return copyAnnotations(
+                    binary,
+                    new BinaryExpression(
+                            left,
+                            binary.getOperator(),
+                            right));
         }
 
         return expression;
+    }
+
+    private <T extends Expression> T copyAnnotations(
+            Expression source,
+            T target) {
+        target.resolvedType = source.resolvedType;
+        target.conversion = source.conversion;
+        return target;
     }
 }

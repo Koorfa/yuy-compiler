@@ -30,11 +30,13 @@ public class ExpressionGenerator {
      * Generates Jasmin instructions that evaluate an expression.
      *
      * @param expr expression to generate; {@code null} is ignored
-     * @throws CodeGenException if the expression or a referenced symbol is unsupported
-     *         or has not been resolved
+     * @throws CodeGenException if the expression or a referenced symbol is
+     *                          unsupported
+     *                          or has not been resolved
      */
     public void generate(Expression expr) {
-        if (expr == null) return;
+        if (expr == null)
+            return;
 
         switch (expr) {
             case IntegerLiteral lit -> generateIntegerLiteral(lit);
@@ -49,7 +51,7 @@ public class ExpressionGenerator {
             default -> throw new CodeGenException("Unknown expression type: " + expr.getClass().getSimpleName());
         }
 
-        // Apply type conversion if the semantic analyzer determined one is needed 
+        // Apply type conversion if the semantic analyzer determined one is needed
         // (this handles conversions for assignments and argument passing seamlessly).
         conversionGenerator.applyConversion(expr);
     }
@@ -89,42 +91,80 @@ public class ExpressionGenerator {
     private void generateBinaryExpression(BinaryExpression bin) {
         generate(bin.getLeft());
         generate(bin.getRight());
-        
+
         TokenType op = bin.getOperator();
-        Type resolvedType = bin.resolvedType;
-        String jasminType = context.getTypeMapper().getJasminType(resolvedType);
-        
+
+        String leftType = context.getTypeMapper()
+                .getJasminType(bin.getLeft().resolvedType);
+
+        String rightType = context.getTypeMapper()
+                .getJasminType(bin.getRight().resolvedType);
+
+        String jasminType = leftType.equals("D") || rightType.equals("D")
+                ? "D"
+                : "I";
+
         switch (op) {
             case PLUS -> emitArithmetic("iadd", "dadd", jasminType);
             case MINUS -> emitArithmetic("isub", "dsub", jasminType);
             case MULTIPLY -> emitArithmetic("imul", "dmul", jasminType);
             case DIVIDE -> emitArithmetic("idiv", "ddiv", jasminType);
-            case MODULO -> context.getWriter().emit("irem");
-            case EQUAL -> { generateComparison(bin, "if_icmpeq", "if_acmpeq", "dcmpg"); return; }
-            case NOT_EQUAL -> { generateComparison(bin, "if_icmpne", "if_acmpne", "dcmpl"); return; }
-            case LESS -> { generateComparison(bin, "if_icmplt", "ignored", "dcmpg"); return; }
-            case LESS_EQUAL -> { generateComparison(bin, "if_icmple", "ignored", "dcmpg"); return; }
-            case GREATER -> { generateComparison(bin, "if_icmpgt", "ignored", "dcmpl"); return; }
-            case GREATER_EQUAL -> { generateComparison(bin, "if_icmpge", "ignored", "dcmpl"); return; }
+
+            case MODULO -> {
+                context.getWriter().emit("irem");
+                jasminType = "I";
+            }
+
+            case EQUAL -> {
+                generateComparison(bin, "if_icmpeq", "if_acmpeq", "dcmpg");
+                return;
+            }
+            case NOT_EQUAL -> {
+                generateComparison(bin, "if_icmpne", "if_acmpne", "dcmpl");
+                return;
+            }
+            case LESS -> {
+                generateComparison(bin, "if_icmplt", "ignored", "dcmpg");
+                return;
+            }
+            case LESS_EQUAL -> {
+                generateComparison(bin, "if_icmple", "ignored", "dcmpg");
+                return;
+            }
+            case GREATER -> {
+                generateComparison(bin, "if_icmpgt", "ignored", "dcmpl");
+                return;
+            }
+            case GREATER_EQUAL -> {
+                generateComparison(bin, "if_icmpge", "ignored", "dcmpl");
+                return;
+            }
             case AND -> context.getWriter().emit("iand");
             case OR -> context.getWriter().emit("ior");
             case XOR -> context.getWriter().emit("ixor");
-            default -> throw new CodeGenException("Unknown binary operator: " + op);
+
+            default -> throw new CodeGenException(
+                    "Unknown binary operator: " + op);
         }
-        
+
         popOperandsAndPushResult(jasminType);
     }
 
-    private void emitArithmetic(String intOp, String doubleOp, String jasminType) {
-        context.getWriter().emit(jasminType.equals("D") ? doubleOp : intOp);
+    private void emitArithmetic(
+            String intOp,
+            String doubleOp,
+            String jasminType) {
+
+        context.getWriter().emit(
+                jasminType.equals("D") ? doubleOp : intOp);
     }
 
     private void popOperandsAndPushResult(String jasminType) {
         context.getStackTracker().pop();
         context.getStackTracker().pop();
-        context.getStackTracker().push(jasminType.equals("D") ? "D" : "I");
+        context.getStackTracker().push(
+                jasminType.equals("D") ? "D" : "I");
     }
-
 
     private void generateComparison(
             BinaryExpression bin,
@@ -159,8 +199,7 @@ public class ExpressionGenerator {
                 case GREATER_EQUAL -> "ifge";
                 default -> throw new CodeGenException(
                         "Unsupported comparison operator: "
-                                + bin.getOperator()
-                );
+                                + bin.getOperator());
             };
 
             context.getWriter().emit(branch + " " + trueLabel);
@@ -183,12 +222,11 @@ public class ExpressionGenerator {
         popOperandsAndPushResult("I");
     }
 
-
     private void generateUnaryExpression(UnaryExpression un) {
         generate(un.getOperand());
         TokenType op = un.getOperator();
         String jasminType = context.getTypeMapper().getJasminType(un.resolvedType);
-        
+
         if (op == TokenType.MINUS) {
             if (jasminType.equals("D")) {
                 // 0 - x
@@ -218,7 +256,7 @@ public class ExpressionGenerator {
         context.getStackTracker().pop();
         context.getStackTracker().pop();
         context.getStackTracker().push("I");
-        
+
         String jasminElemType = context.getTypeMapper().getJasminType(array.resolvedType);
         if (jasminElemType.equals("I")) {
             context.getWriter().emit("iaload");
@@ -227,7 +265,7 @@ public class ExpressionGenerator {
         } else {
             context.getWriter().emit("aaload");
         }
-        
+
         context.getStackTracker().pop(); // index
         context.getStackTracker().pop(); // array ref
         context.getStackTracker().push(jasminElemType);
@@ -235,40 +273,41 @@ public class ExpressionGenerator {
 
     private void generateFieldAccess(FieldAccess field) {
         generate(field.getTarget());
-        
+
         String ownerClass = context.getTypeMapper().getRecordClassName(field.getTarget().resolvedType);
         String fieldName = field.getFieldName();
         String fieldType = context.getTypeMapper().getJasminType(field.resolvedType);
-        
+
         // Clean 'L' and ';' for Jasmin getfield syntax
         String cleanOwner = ownerClass.startsWith("L") ? ownerClass.substring(1, ownerClass.length() - 1) : ownerClass;
-        
+
         context.getWriter().emit("getfield " + cleanOwner + "/" + fieldName + " " + fieldType);
         context.getStackTracker().pop(); // target ref
         context.getStackTracker().push(fieldType);
     }
 
     private void generateRoutineCall(RoutineCallExpression call) {
-        // Arguments are generated and automatically converted if needed by the semantic analyzer's annotations
+        // Arguments are generated and automatically converted if needed by the semantic
+        // analyzer's annotations
         for (Expression arg : call.getArguments()) {
             generate(arg);
         }
-        
+
         Symbol symbol = call.resolvedSymbol;
         if (symbol == null || !(symbol.getDeclaration() instanceof RoutineDeclaration routine)) {
             throw new CodeGenException("Unresolved or invalid routine call: " + call.getName());
         }
-        
+
         String descriptor = context.getTypeMapper().getJasminMethodDescriptor(routine);
 
         String className = CodeGenerator.OUTPUT_CLASS;
-        
+
         context.getWriter().emit("invokestatic " + className + "/" + call.getName() + descriptor);
-        
+
         for (int i = 0; i < call.getArguments().size(); i++) {
             context.getStackTracker().pop();
         }
-        
+
         if (routine.returnType != null) {
             context.getStackTracker().push(context.getTypeMapper().getJasminType(routine.returnType));
         }
